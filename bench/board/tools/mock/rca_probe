@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+case "$1" in dump) echo "diag.magic=0xdeadbeef"; echo "diag.frame_counter=0x00000000";;
+vtc-rate) echo "vtc.isr_bit0.hz=60.00";; sample) s=""; while [ $# -gt 0 ]; do [ "$1" = -s ] && s="$2"; shift; done; [ -n "$s" ] && printf 'gpio2.vidout_unf.rises=0\ngpio2.vidout_locked.falls=0\n' > "$s"; sleep 0.2;; esac

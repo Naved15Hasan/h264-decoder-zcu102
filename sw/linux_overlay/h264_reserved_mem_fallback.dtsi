@@ -1,0 +1,34 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Boot-Time Reserved Memory Fallback for H.264 DMA Staging Buffer
+ * Target: AMD Zynq UltraScale+ MPSoC ZCU102
+ * Purpose:
+ *   For use at boot time (e.g. U-Boot fdtoverlays or base device tree) to reserve
+ *   a 32 MiB contiguous memory window at 0x70000000 without truncating System RAM.
+ * Note: Must be applied BEFORE kernel memory initialization (boot time, NOT runtime ConfigFS).
+ */
+
+/ {
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            #address-cells = <2>;
+            #size-cells = <2>;
+
+            reserved-memory {
+                #address-cells = <2>;
+                #size-cells = <2>;
+                ranges;
+
+                h264_dma_reserved: buffer@70000000 {
+                    compatible = "shared-dma-pool";
+                    no-map;
+                    reg = <0x0 0x70000000 0x0 0x02000000>; /* 32 MiB @ 0x70000000 */
+                    status = "okay";
+                };
+            };
+        };
+    };
+};

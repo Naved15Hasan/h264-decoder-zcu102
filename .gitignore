@@ -1,0 +1,63 @@
+# Vivado / Vitis HLS / XSim
+*.jou
+*.log
+*.str
+*.wdb
+*.pb
+*.dcp
+*.xpr
+*.xsa
+*.bit
+*.bit.bin
+.Xil/
+xsim.dir/
+*.runs/
+*.cache/
+*.gen/
+*.ip_user_files/
+*.sim/
+proj_*/
+hw/vivado/work*/
+hw/video_out/wip_hdmi_tx/work_val/
+clockInfo.txt
+
+# Verilog exported by Vitis HLS (generated; only the manifest is kept)
+hw/vivado/ip_repo/*
+!hw/vivado/ip_repo/ip_manifest_clean.sha256
+
+# Reports copied next to the bitstream by run_bitstream.tcl
+sw/linux_overlay/*.rpt
+sw/linux_overlay/*_manifest.json
+
+# Simulation and software build outputs
+*.vvp
+*.vcd
+obj_dir*/
+__pycache__/
+*.o
+*.dtbo
+sw/board_deploy_kit/src/*_native
+
+# Video data
+*.264
+*.yuv
+
+# Verification and benchmark outputs
+verif/artifacts/
+verif/work_*/
+verif/board_rca_suite/host/sim_out/
+verif/tests/rtl_unit/tb_*.v
+verif/tests/**/parsed_*.hex
+verif/tests/realworld_verilator/*.dat
+verif/tests/p2_tb/*.dat
+verif/tests/p2_tb/glbl.v
+hw/video_out/wip_hdmi_tx/verif/vectors/
+bench/build/
+bench/results/
+bench/corpus/streams/
+bench/corpus/sources/
+bench/corpus/derf/
+bench/board/tools/bin/
+verif/board_rca_suite/tools/bin/
+sw/board_deploy_kit/bin/
+sw/board_deploy_kit/firmware/

@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""
+G-HYGIENE: Cryptographic Build Integrity & IP Export Gate
+Verifies:
+  1. All IP Verilog and DAT exports match their cryptographic hashes in ip_manifest.sha256.
+  2. Guarantees 0 unversioned or untracked IP drift before full-chip synthesis.
+  3. Fails immediately with non-zero exit code on any missing file, corrupted byte, or hash mismatch.
+
+Exit codes:
+  0: PASS (All exports cryptographically match manifest 100%)
+  1: FAIL (Any hash mismatch, missing export file, or manifest not found)
+"""
+
+import sys
+import os
+import hashlib
+import argparse
+
+DEFAULT_MANIFEST = "hw/vivado/ip_repo/ip_manifest_clean.sha256"
+
+def verify_manifest(manifest_path, quiet=False):
+    if not os.path.exists(manifest_path):
+        print(f"ERROR: IP export manifest not found: {manifest_path}")
+        return False, 0, 0, [f"Missing manifest file: {manifest_path}"]
+
+    matched = 0
+    mismatched = []
+    missing = []
+    total = 0
+
+    with open(manifest_path, "r") as f:
+        for line_num, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                continue
+            expected_hash, rel_path = parts[0].strip(), parts[1].strip()
+            total += 1
+
+            if not os.path.exists(rel_path):
+                missing.append((rel_path, expected_hash))
+                continue
+
+            try:
+                with open(rel_path, "rb") as ef:
+                    actual_hash = hashlib.sha256(ef.read()).hexdigest()
+                if actual_hash == expected_hash:
+                    matched += 1
+                else:
+                    mismatched.append((rel_path, expected_hash, actual_hash))
+            except Exception as e:
+                mismatched.append((rel_path, expected_hash, f"Error: {e}"))
+
+    if not quiet:
+        print(f"Manifest: {manifest_path}")
+        print(f"Checked {total:,} IP export files:")
+        print(f"  Matched:    {matched:,}")
+        print(f"  Missing:    {len(missing):,}")
+        print(f"  Mismatched: {len(mismatched):,}")
+
+    errors = []
+    for path, exp in missing:
+        errors.append(f"MISSING: {path} (expected {exp})")
+    for path, exp, act in mismatched:
+        errors.append(f"MISMATCH: {path}\n  Expected: {exp}\n  Actual:   {act}")
+
+    success = (len(missing) == 0 and len(mismatched) == 0 and total > 0)
+    return success, total, matched, errors
+
+def main():
+    parser = argparse.ArgumentParser(description="G-HYGIENE: Cryptographic Build Integrity Gate")
+    parser.add_argument("--manifest", default=DEFAULT_MANIFEST, help="Path to ip_manifest.sha256")
+    parser.add_argument("--quiet", action="store_true", help="Quiet output")
+    args = parser.parse_args()
+
+    print("================================================================================")
+    print(" G-HYGIENE: Cryptographic Build Integrity Proof Gate (AMD ZCU102 Remediation)")
+    print("================================================================================")
+
+    success, total, matched, errors = verify_manifest(args.manifest, quiet=args.quiet)
+
+    if not success:
+        print("\n[G-HYGIENE: FAIL] Cryptographic integrity check FAILED:")
+        for err in errors[:10]:
+            print(f"  {err}")
+        if len(errors) > 10:
+            print(f"  ... ({len(errors) - 10} more errors truncated) ...")
+        print("--------------------------------------------------------------------------------\n")
+        sys.exit(1)
+    else:
+        print(f"\n[G-HYGIENE: PASS] All {total:,} IP export files verified bit-exact against manifest.")
+        print("--------------------------------------------------------------------------------\n")
+        sys.exit(0)
+
+if __name__ == "__main__":
+    main()

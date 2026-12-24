@@ -1,0 +1,29 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Device Tree Overlay for H.264 DMA Staging Buffer on AMD ZCU102
+ * Target: AMD Zynq UltraScale+ MPSoC (ARM64)
+ * Purpose:
+ *   1. Uses target-path = "/" (no dependency on amba_pl DT label in Ubuntu 22.04).
+ *   2. Instantiates h264buf (minor-number = 3) so stock udmabuf0..2 stay untouched.
+ *   3. Sets size = 32 MiB, sync-mode = 2 (Write-Combine / Normal Non-Cacheable),
+ *      and dma-mask = 64.
+ */
+
+/ {
+    fragment@0 {
+        target-path = "/";
+        __overlay__ {
+            h264buf: h264buf {
+                compatible = "ikwzm,u-dma-buf";
+                device-name = "h264buf";
+                minor-number = <3>;
+                size = <0x0 0x02000000>; /* 32 MiB (33,554,432 bytes) */
+                sync-mode = <2>;         /* 2 = SYNC_MODE_WRITECOMBINE (Normal Non-Cacheable) */
+                dma-mask = <64>;         /* 64-bit addressing */
+                status = "okay";
+            };
+        };
+    };
+};

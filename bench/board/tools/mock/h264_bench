@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# mock h264_bench: emits plausible BENCH lines and CSVs (host plumbing test only)
+cmd="$1"; shift
+case "$cmd" in
+rails) echo "RAIL iio:device11 - 4-0040 1 848 2000.0"; for i in $(seq 1 17); do echo "RAIL iio:device$i - 3-0040 0 850 100.0"; done; echo "AMS - in_temp0=45.0";;
+power) lab=x; while [ $# -gt 0 ]; do [ "$1" = --label ] && lab="$2"; shift; done
+       echo "BENCH label=$lab result=PASS window_s=1 p_iio:device11=2100.0 p_samples=20 p_total_mw=8000.0 temps_start=in_temp0=45.0 temps_end=in_temp0=45.2";;
+decode) n=0; lab=x; fc=""; pc=""
+       while [ $# -gt 0 ]; do case "$1" in -n) n="$2";; --label) lab="$2";; --frames-csv) fc="$2";; --power-csv) pc="$2";; esac; shift; done
+       [ "$n" = 0 ] && n=10
+       case "$lab" in probe_*)   # envelope probe: emulate a CAVLC fault that stops the decoder mid-stream
+           echo "BENCH label=$lab result=FAIL why=fault file_bytes=1000 dma_bytes=1010 vcl=$n idr=1 stripped=0 expect=$n frames=0 stage_ms=5 first_ms=-1 last_ms=-1 dma_done_ms=-1 end_ms=2100 fps_all=0.000 fps_ss=0.000 max_gap_ms=0 gstat=0x01 cavlc=6(1) iqit=0(0) deblock=0(0) dpb=0(0) outfmt=0(0) underrun=0 hw_frame_counter=0 mb_cyc_last=4237 dmasr_err=0x00000000 poll_us=20 cpu=3"
+           exit 1;; esac
+       if [ -n "$fc" ]; then echo "frame,t_ns" > "$fc"; awk -v n="$n" 'BEGIN{t=30e6; srand(n); for(k=1;k<=n;k++){print k","int(t); t+=22e6+rand()*4e6}}' >> "$fc"; fi
+       if [ -n "$pc" ]; then { echo "t_ns,in_window,iio:device11_mw,iio:device1_mw"; echo "# rail iio:device11 label=- bus=4-0040 mux_ch=1 bus_mv=848"; echo "# rail iio:device1 label=- bus=3-0040 mux_ch=0 bus_mv=850"; for k in $(seq -5 40); do w=0; [ $k -ge 0 ] && [ $k -lt 30 ] && w=1; echo "$((k*20000000)),$w,$((2000+w*900)),1160"; done; } > "$pc"; fi
+       last=$(awk -v n="$n" 'BEGIN{print 30+n*24}')
+       echo "BENCH label=$lab result=PASS why=complete file_bytes=1000 dma_bytes=1010 vcl=$n idr=1 stripped=0 expect=$n frames=$n stage_ms=5 first_ms=30.0 last_ms=$last dma_done_ms=$last end_ms=$last fps_all=$(awk -v n=$n -v l=$last 'BEGIN{printf "%.3f", n/(l/1000)}') fps_ss=41.6 max_gap_ms=26.0 gstat=0x00 cavlc=0(0) iqit=0(0) deblock=0(0) dpb=0(0) outfmt=0(0) underrun=0 hw_frame_counter=$n mb_cyc_last=409 dmasr_err=0x00000000 poll_us=20 cpu=3 p_iio:device11=2900.0 p_iio:device1=1160.0 p_samples=30 p_total_mw=8900.0 temps_start=in_temp0=45.0 temps_end=in_temp0=45.5";;
+esac

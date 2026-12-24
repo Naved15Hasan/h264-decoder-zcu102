@@ -1,0 +1,7 @@
+xsim.dir/
+*.log
+*.jou
+*.pb
+*.wdb
+.Xil/
+vectors/*.bin

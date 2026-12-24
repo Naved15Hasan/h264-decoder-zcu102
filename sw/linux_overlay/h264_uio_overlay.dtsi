@@ -1,0 +1,78 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * Unified ZCU102 H.264 + HDMI Generic-UIO & u-dma-buf Device Tree Overlay
+ * Use on Linux 5.15.0 kernels where CONFIG_STRICT_DEVMEM=y restricts /dev/mem
+ * or Xilinx kernel drivers would otherwise claim PL IP blocks.
+ *
+ * Exact v4 BD AXI-Lite Address Map (build_full_system_bd.tcl:516-521):
+ *   0x00A0000000 : v_tc_0               (64K)
+ *   0x00A0010000 : h264_diag_regs       (64K, M_AXI_DIAG)
+ *   0x00A0020000 : axi_dma_0            (64K)
+ *   0x00A0030000 : axi_iic_0            (64K, hdmi_ctl_iic)
+ *   0x00A0040000 : axi_gpio_0           (64K, hdmi_ctrl_gpio)
+ *   0x00A0050000 : vid_phy_controller_0 (64K)
+ */
+
+&fpga_full {
+    #address-cells = <2>;
+    #size-cells = <2>;
+    firmware-name = "h264_system_top.bit.bin";
+
+    vtc_0: v-tc@a0000000 {
+        compatible = "generic-uio";
+        status = "okay";
+        reg = <0x0 0xa0000000 0x0 0x00010000>;
+    };
+
+    h264_decoder: h264-decoder@a0010000 {
+        compatible = "generic-uio";
+        status = "okay";
+        reg = <0x0 0xa0010000 0x0 0x00010000>;
+        xlnx,core-clock-freq-hz  = <180000000>;
+        xlnx,mem-clock-freq-hz   = <300120000>;
+        xlnx,pixel-clock-freq-hz = <148500000>;
+    };
+
+    axi_dma_0: dma@a0020000 {
+        compatible = "generic-uio";
+        status = "okay";
+        reg = <0x0 0xa0020000 0x0 0x00010000>;
+    };
+
+    hdmi_ctl_iic: i2c@a0030000 {
+        compatible = "generic-uio";
+        status = "okay";
+        reg = <0x0 0xa0030000 0x0 0x00010000>;
+    };
+
+    hdmi_ctrl_gpio: gpio@a0040000 {
+        compatible = "generic-uio";
+        status = "okay";
+        reg = <0x0 0xa0040000 0x0 0x00010000>;
+    };
+
+    vid_phy_controller: vid-phy-controller@a0050000 {
+        compatible = "generic-uio";
+        status = "okay";
+        reg = <0x0 0xa0050000 0x0 0x00010000>;
+    };
+};
+
+/ {
+    fragment@1 {
+        target-path = "/";
+        __overlay__ {
+            h264buf: h264buf {
+                compatible = "ikwzm,u-dma-buf";
+                device-name = "h264buf";
+                minor-number = <3>;
+                size = <0x0 0x02000000>; /* 32 MiB */
+                sync-mode = <2>;         /* SYNC_MODE_WRITECOMBINE */
+                dma-mask = <64>;
+                status = "okay";
+            };
+        };
+    };
+};

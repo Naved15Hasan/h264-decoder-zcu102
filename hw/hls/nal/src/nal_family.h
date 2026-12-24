@@ -1,0 +1,59 @@
+#pragma once
+#include <ap_int.h>
+#include <hls_stream.h>
+
+struct axis_byte_t {
+    ap_uint<8> data;
+    ap_uint<1> last;
+};
+
+void nal_family_top(
+    hls::stream<axis_byte_t> &in_stream,
+    hls::stream<ap_uint<8>> &out_slice_payload,
+    ap_uint<32> &out_nal_length,
+    ap_uint<1> entropy_coding_mode_flag,
+    ap_uint<1> weighted_pred_flag,
+    ap_uint<2> weighted_bipred_idc,
+    ap_uint<1> redundant_pic_cnt_present_flag,
+    ap_uint<1> deblocking_filter_control_present_flag,
+    ap_uint<1> frame_mbs_only_flag,
+    ap_uint<5> &out_nal_type,
+    ap_uint<2> &out_nal_ref_idc,
+    ap_uint<32> &out_pic_width_in_mbs_minus1,
+    ap_uint<32> &out_pic_height_in_map_units_minus1,
+    ap_uint<32> &out_pic_width_in_mbs,
+    ap_uint<32> &out_pic_height_in_mbs,
+    ap_uint<1>  &out_frame_mbs_only_flag_out,
+    ap_uint<1>  &out_frame_cropping_flag,
+    ap_uint<32> &out_crop_left,
+    ap_uint<32> &out_crop_right,
+    ap_uint<32> &out_crop_top,
+    ap_uint<32> &out_crop_bottom,
+    ap_uint<1>  &out_sps_fault,
+    ap_uint<32> &out_pps_id,
+    ap_uint<32> &out_sps_id,
+    ap_uint<1>  &out_entropy_coding_mode_flag_out,
+    ap_uint<32> &out_num_ref_idx_l0_active_minus1,
+    ap_uint<32> &out_num_ref_idx_l1_active_minus1,
+    ap_uint<1>  &out_weighted_pred_flag_out,
+    ap_uint<2>  &out_weighted_bipred_idc_out,
+    ap_int<32>  &out_pic_init_qp_minus26,
+    ap_uint<1>  &out_deblocking_filter_control_present_flag_out,
+    ap_uint<1>  &out_constrained_intra_pred_flag,
+    ap_uint<1>  &out_redundant_pic_cnt_present_flag_out,
+    ap_uint<1>  &out_pps_fault,
+    ap_uint<32> &out_first_mb_in_slice,
+    ap_uint<32> &out_slice_type,
+    ap_uint<32> &out_pic_parameter_set_id,
+    ap_uint<32> &out_frame_num,
+    ap_uint<32> &out_idr_pic_id,
+    ap_uint<32> &out_pic_order_cnt_lsb,
+    ap_uint<1>  &out_slice_header_fault,
+    ap_uint<32> &out_bit_offset,
+    ap_int<32> in_active_pic_init_qp_minus26,
+    ap_uint<1> in_inside_nal,
+    ap_uint<1> &out_inside_nal,
+    ap_uint<1> &out_slice_data_start,
+    ap_uint<6> &out_slice_qp,
+    ap_int<8>  &out_chroma_qp_index_offset
+);

@@ -1,0 +1,5 @@
+/* H.264 Baseline Decoder — BIF for .bin extraction only (no BOOT.BIN) */
+the_ROM_image:
+{
+    [destination_device = pl] h264_system_top.bit
+}
